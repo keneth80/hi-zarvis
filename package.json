@@ -1,0 +1,32 @@
+{
+  "name": "@kenisgang/hi-zarvis",
+  "version": "1.0.0",
+  "description": "HI-ZARVIS: 확장 가능한 MCP 하네스 — API Key 보호, 자동 컨텍스트 컴팩트, .claudeignore, 프록시 설정 + 플러그인 스킬 시스템",
+  "displayName": "HI-ZARVIS",
+  "main": "dist/index.js",
+  "type": "module",
+  "bin": {
+    "hi-zarvis": "dist/index.js"
+  },
+  "scripts": {
+    "dev": "npm run build && node dist/index.js",
+    "build": "tsc",
+    "test": "vitest run",
+    "hooks:install": "node dist/hooks/installer.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/keneth80/hi-zarvis.git"
+  },
+  "author": "kenisgang",
+  "license": "MIT",
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "^1.0.0",
+    "dotenv": "^16.4.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "typescript": "^5.5.4",
+    "vitest": "^4.0.9"
+  }
+}

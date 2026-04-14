@@ -1,0 +1,48 @@
+# .claudeignore — HI-ZARVIS 템플릿
+
+# 🔐 보안
+.env
+.env.*
+*.pem
+*.key
+credentials.json
+service-account*.json
+.secrets
+
+# 📦 의존성
+node_modules/
+__pycache__/
+.venv/
+venv/
+
+# 🏗️ 빌드
+dist/
+build/
+.next/
+out/
+.turbo/
+
+# 💾 캐시
+.cache/
+coverage/
+memories/
+.hi-zarvis-proxy.json
+.hi-zarvis/          # Context Engine 데이터
+
+# 🎬 미디어/대용량
+*.mp4
+*.mp3
+*.wav
+*.zip
+*.tar.gz
+*.db
+*.sqlite
+*.safetensors
+*.ckpt
+models/
+
+# 🖥️ IDE
+.vscode/
+.idea/
+*.swp
+.DS_Store
