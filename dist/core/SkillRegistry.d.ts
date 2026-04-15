@@ -11,10 +11,11 @@
  * - 스킬별 dispose()로 리소스 확실히 해제
  * - 지연 로딩 지원 (필요할 때만 초기화)
  */
-import type { Skill, ToolDef, ToolHandler } from '../types/index.js';
+import type { Skill, ToolDef, ToolHandler, RefinePolicy } from '../types/index.js';
 export declare class SkillRegistry {
     private skills;
     private handlerMap;
+    private refinePolicies;
     private initialized;
     /**
      * 스킬 등록
@@ -32,6 +33,11 @@ export declare class SkillRegistry {
      * 모든 스킬 정리 (서버 종료 시)
      */
     disposeAll(): Promise<void>;
+    /**
+     * 도구의 정제 정책 조회
+     * 스킬이 선언한 정책을 반환. 미등록 도구는 'auto'.
+     */
+    getRefinePolicy(toolName: string): RefinePolicy;
     /**
      * 전체 MCP 도구 목록
      */

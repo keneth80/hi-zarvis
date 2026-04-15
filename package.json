@@ -12,6 +12,7 @@
     "dev": "npm run build && node dist/index.js",
     "build": "tsc",
     "test": "vitest run",
+    "test:smoke": "npm run build && node dist/test-smoke.js",
     "hooks:install": "node dist/hooks/installer.js"
   },
   "repository": {

@@ -81,6 +81,18 @@ export function createHarnessSkill(projectRoot, refs) {
         id: 'harness', name: 'HI-ZARVIS Harness',
         description: 'API Key 보호, Context Engine, .claudeignore, 프록시',
         tools, handlers,
+        refinePolicy: {
+            'harness_init': 'never', // 초기화 결과 보호
+            'harness_status': 'safe', // 긴 상태 보고 압축 가능
+            'vault_status': 'safe', // 키 목록 압축 가능
+            'vault_register_key': 'never', // 등록 결과 보호
+            'context_status': 'safe', // 통계 압축 가능
+            'context_search': 'never', // 검색 결과 보호
+            'claudeignore_status': 'safe', // 패턴 목록 압축 가능
+            'claudeignore_check': 'never', // 확인 결과 보호
+            'proxy_config': 'never', // 설정 결과 보호
+            'proxy_check': 'safe', // 프록시 상태 압축 가능
+        },
         getStatus: () => '활성',
         dispose: () => { vault.dispose(); context.dispose(); claudeignore.dispose(); proxy.dispose(); },
     };

@@ -34,7 +34,12 @@ export declare class ContextEngine {
     private sessionTokensSaved;
     private sessionRefined;
     private dataDir;
+    private git;
     constructor(projectRoot?: string);
+    /** GitProvider 주입 (index.ts에서 codeIntelSkill 초기화 후 연결) */
+    setGitProvider(git: import('./GitProvider.js').GitProvider): void;
+    /** SkillRegistry 연결 → 정제 정책을 스킬 선언에서 조회 */
+    setRegistry(registry: import('./SkillRegistry.js').SkillRegistry): void;
     /** 도구 호출 전 — 캐시 체크 */
     checkCache(tool: string, args: Record<string, unknown>): {
         hit: true;
@@ -43,7 +48,7 @@ export declare class ContextEngine {
     } | {
         hit: false;
     };
-    /** 도구 호출 전 — 관련 컨텍스트 검색 */
+    /** 도구 호출 전 — 관련 컨텍스트 파이프라인 조립 */
     getRelevantContext(tool: string, args: Record<string, unknown>): string | null;
     /** 도구 호출 후 — 정제 + 캐시 + 히스토리 */
     processResponse(tool: string, args: Record<string, unknown>, rawOutput: string): {
@@ -52,6 +57,7 @@ export declare class ContextEngine {
         stats: {
             saved: number;
             strategy: string;
+            reason?: string;
         };
     };
     /** 상태 보고 */
@@ -63,6 +69,7 @@ export declare class ContextEngine {
     dispose(): void;
     private ensureDir;
     private extractKeywords;
+    private tokenize;
     private fmtAge;
     private fmtNum;
 }

@@ -14,6 +14,7 @@
 export class SkillRegistry {
     skills = new Map();
     handlerMap = new Map();
+    refinePolicies = new Map(); // tool name → policy
     initialized = false;
     /**
      * 스킬 등록
@@ -37,6 +38,9 @@ export class SkillRegistry {
                 throw new Error(`Skill "${skill.id}" declares tool "${tool.name}" but has no handler`);
             }
             this.handlerMap.set(tool.name, { skill, handler });
+            // 정제 정책 수집 (스킬이 선언한 것 우선, 없으면 'auto')
+            const policy = skill.refinePolicy?.[tool.name] ?? 'auto';
+            this.refinePolicies.set(tool.name, policy);
         }
     }
     /**
@@ -46,13 +50,12 @@ export class SkillRegistry {
         const skill = this.skills.get(skillId);
         if (!skill)
             return;
-        // dispose 호출
         if (skill.dispose) {
             await skill.dispose();
         }
-        // 핸들러 맵에서 제거
         for (const tool of skill.tools) {
             this.handlerMap.delete(tool.name);
+            this.refinePolicies.delete(tool.name);
         }
         this.skills.delete(skillId);
     }
@@ -85,7 +88,15 @@ export class SkillRegistry {
         }
         this.skills.clear();
         this.handlerMap.clear();
+        this.refinePolicies.clear();
         this.initialized = false;
+    }
+    /**
+     * 도구의 정제 정책 조회
+     * 스킬이 선언한 정책을 반환. 미등록 도구는 'auto'.
+     */
+    getRefinePolicy(toolName) {
+        return this.refinePolicies.get(toolName) ?? 'auto';
     }
     /**
      * 전체 MCP 도구 목록

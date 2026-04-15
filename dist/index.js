@@ -20,20 +20,27 @@ import { ProxyConfigurator } from './core/ProxyConfigurator.js';
 import { Dashboard } from './core/Dashboard.js';
 import { createHarnessSkill } from './skills/harnessSkill.js';
 import { createTimeSkill } from './skills/_example.js';
+import { createCodeIntelSkill } from './skills/codeIntelSkill.js';
+import { createGitProvider } from './core/GitProvider.js';
+import path from 'path';
 function createServer() {
     const projectRoot = process.cwd();
+    const dataDir = path.join(projectRoot, '.hi-zarvis');
     // ── Core ──
     const vault = new ApiKeyVault(projectRoot);
     const context = new ContextEngine(projectRoot);
     const claudeignore = new ClaudeignoreManager(projectRoot);
     const proxy = new ProxyConfigurator(projectRoot);
+    // Git → ContextEngine 파이프라인 연결
+    const git = createGitProvider(projectRoot);
+    context.setGitProvider(git);
     // ── Skills ──
     const registry = new SkillRegistry();
     registry.register(createHarnessSkill(projectRoot, { vault, context, claudeignore, proxy }));
     registry.register(createTimeSkill());
-    // ★ 새 스킬 추가:
-    // import { createMySkill } from './skills/mySkill.js';
-    // registry.register(createMySkill());
+    registry.register(createCodeIntelSkill(projectRoot, path.join(dataDir, 'symbols.json')));
+    // Registry → ContextEngine 연결 (정제 정책을 스킬 선언에서 조회)
+    context.setRegistry(registry);
     // ── Dashboard ──
     const dashboard = new Dashboard({ vault, context, registry, proxy });
     // ── MCP Server ──
@@ -140,7 +147,7 @@ function createServer() {
     });
     return {
         server, registry, dashboard,
-        dispose: async () => { dashboard.stop(); context.dispose(); await registry.disposeAll(); },
+        dispose: async () => { dashboard.stop(); git.dispose(); context.dispose(); await registry.disposeAll(); },
     };
 }
 // ── Exports ──
@@ -150,6 +157,8 @@ export { ContextEngine } from './core/ContextEngine.js';
 export { ClaudeignoreManager } from './core/ClaudeignoreManager.js';
 export { ProxyConfigurator } from './core/ProxyConfigurator.js';
 export { Dashboard } from './core/Dashboard.js';
+export { createGitProvider } from './core/GitProvider.js';
+export { SymbolIndex } from './core/SymbolIndex.js';
 export default function ({ sessionId, config }) {
     const { server, dashboard } = createServer();
     dashboard.start();
@@ -161,7 +170,12 @@ async function main() {
     const transport = new StdioServerTransport();
     // 대시보드 시작
     dashboard.start();
-    const shutdown = async () => { await dispose(); await server.close(); process.exit(0); };
+    const shutdown = async () => {
+        console.error('\n[HI-ZARVIS] 💾 상태를 안전하게 저장하고 종료합니다...');
+        await dispose();
+        await server.close();
+        process.exit(0);
+    };
     process.on('SIGINT', shutdown);
     process.on('SIGTERM', shutdown);
     process.on('uncaughtException', (err) => {

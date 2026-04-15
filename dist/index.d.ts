@@ -16,6 +16,8 @@ export { ContextEngine } from './core/ContextEngine.js';
 export { ClaudeignoreManager } from './core/ClaudeignoreManager.js';
 export { ProxyConfigurator } from './core/ProxyConfigurator.js';
 export { Dashboard } from './core/Dashboard.js';
+export { createGitProvider } from './core/GitProvider.js';
+export { SymbolIndex } from './core/SymbolIndex.js';
 export type { Skill, ToolDef, ToolHandler, HarnessConfig } from './types/index.js';
 export default function ({ sessionId, config }: {
     sessionId: string;

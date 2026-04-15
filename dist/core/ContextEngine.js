@@ -17,7 +17,7 @@
  *   - 읽기는 초기화 시 1회만
  *   - 200건 × 300자 ≈ ~80KB → 성능 문제 없음
  */
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'fs';
+import { existsSync, mkdirSync, readFileSync, writeFileSync, renameSync } from 'fs';
 import path from 'path';
 // ============================================================================
 // JSON Store — 디바운스 파일 I/O
@@ -44,7 +44,7 @@ class JsonStore {
             this.flushTimer = setTimeout(() => this.flush(), this.DEBOUNCE_MS);
         }
     }
-    /** 즉시 디스크에 쓰기 */
+    /** 즉시 디스크에 쓰기 (원자적: tmp 작성 → rename) */
     flush() {
         if (this.flushTimer) {
             clearTimeout(this.flushTimer);
@@ -53,7 +53,11 @@ class JsonStore {
         if (!this.dirty)
             return;
         try {
-            writeFileSync(this.filePath, JSON.stringify(this.data, null, 2), 'utf-8');
+            const tmpPath = `${this.filePath}.tmp`;
+            // 1. 임시 파일에 먼저 안전하게 쓰기
+            writeFileSync(tmpPath, JSON.stringify(this.data, null, 2), 'utf-8');
+            // 2. 원본으로 rename (OS 레벨 원자적 → Ctrl+C에도 파일 깨짐 없음)
+            renameSync(tmpPath, this.filePath);
             this.dirty = false;
         }
         catch (err) {
@@ -68,11 +72,20 @@ class JsonStore {
     load(defaultValue) {
         try {
             if (existsSync(this.filePath)) {
-                return JSON.parse(readFileSync(this.filePath, 'utf-8'));
+                const raw = readFileSync(this.filePath, 'utf-8');
+                if (raw.trim().length === 0)
+                    return defaultValue; // 0바이트 파일 방어
+                return JSON.parse(raw);
             }
         }
         catch {
-            // 파싱 실패 시 기본값
+            // JSON 파싱 실패 (깨진 파일) → 백업 후 기본값
+            try {
+                const backupPath = `${this.filePath}.corrupted.${Date.now()}`;
+                renameSync(this.filePath, backupPath);
+                console.error(`[HI-ZARVIS] Corrupted file backed up: ${backupPath}`);
+            }
+            catch { /* 백업 실패도 무시 */ }
         }
         return defaultValue;
     }
@@ -111,7 +124,8 @@ class HistoryIndex {
         if (queryTokens.length === 0)
             return entries.slice(-topK);
         const scores = entries.map((entry, idx) => {
-            const entryTokens = new Set([...entry.keywords, ...this.tokenize(entry.output)]);
+            // ★ 사전 토큰화된 searchTokens 사용 (매번 tokenize 안 함)
+            const entryTokens = new Set(entry.searchTokens || entry.keywords);
             let score = 0;
             for (const qt of queryTokens) {
                 if (entryTokens.has(qt))
@@ -145,7 +159,8 @@ class HistoryIndex {
         const cached = this.idfCache.get(term);
         if (cached !== undefined)
             return cached;
-        const df = entries.filter(e => e.keywords.includes(term) || e.output.toLowerCase().includes(term)).length;
+        // ★ searchTokens로 df 계산 (매번 output을 toLowerCase+includes 안 함)
+        const df = entries.filter(e => (e.searchTokens || e.keywords).includes(term)).length;
         const score = df > 0 ? Math.log(entries.length / df) + 1 : 0;
         this.idfCache.set(term, score);
         return score;
@@ -166,8 +181,18 @@ class ResultCache {
         this.cleanExpired();
     }
     makeKey(tool, args) {
-        const argsStr = JSON.stringify(args, Object.keys(args).sort());
+        const argsStr = this.stableStringify(args);
         return `${tool}:${this.hash(argsStr)}`;
+    }
+    /** 깊은 객체도 키 순서에 무관하게 동일한 문자열 생성 */
+    stableStringify(obj) {
+        if (obj === null || typeof obj !== 'object')
+            return JSON.stringify(obj);
+        if (Array.isArray(obj))
+            return `[${obj.map(item => this.stableStringify(item)).join(',')}]`;
+        const keys = Object.keys(obj).sort();
+        const pairs = keys.map(k => `${JSON.stringify(k)}:${this.stableStringify(obj[k])}`);
+        return `{${pairs.join(',')}}`;
     }
     get(key) {
         const cache = this.store.get();
@@ -231,114 +256,87 @@ class ResultCache {
         return (h >>> 0).toString(36);
     }
 }
-// ============================================================================
-// 3. Pre-Send Refinement
-// ============================================================================
 class ResponseRefiner {
-    LONG = 2000;
-    TARGET = 800;
+    LONG = 3000;
+    TARGET = 1500;
+    policyLookup = null;
+    /** SkillRegistry의 정책 조회 함수를 연결 */
+    setPolicyLookup(fn) {
+        this.policyLookup = fn;
+    }
     refine(tool, output) {
         const origTok = this.estTokens(output);
+        const policy = this.policyLookup ? this.policyLookup(tool) : 'auto';
+        // ── 정책 기반 판단 ──
+        // 1. 'never' → 무조건 passthrough
+        if (policy === 'never') {
+            return this.pass(output, origTok, `스킬 정책: never`);
+        }
+        // 2. 짧은 응답은 어떤 정책이든 그대로
         if (output.length <= this.LONG) {
-            return { refined: output, originalTokens: origTok, refinedTokens: origTok, strategy: 'passthrough' };
+            return this.pass(output, origTok, '짧은 응답');
         }
-        let refined;
-        let strategy;
-        if (this.hasCode(output)) {
-            refined = this.refineCode(output);
-            strategy = 'structured';
+        // 3. 'auto' → 내용 기반 안전 체크
+        if (policy === 'auto') {
+            if (/```[\s\S]*?```/.test(output))
+                return this.pass(output, origTok, '코드 블록 포함');
+            if (this.looksLikeStructuredData(output))
+                return this.pass(output, origTok, '구조화 데이터');
+            if (/error|exception|failed|실패|에러/i.test(output))
+                return this.pass(output, origTok, '에러 메시지');
+            // auto이면서 위 체크를 통과한 경우 → 정제 허용
         }
-        else if (this.isList(output)) {
-            refined = this.refineList(output);
-            strategy = 'structured';
+        // 4. 'safe' 또는 'auto'에서 안전 체크 통과 → 정제 실행
+        if (this.isList(output)) {
+            const refined = this.trimList(output);
+            return { refined, originalTokens: origTok, refinedTokens: this.estTokens(refined), strategy: 'list_trim' };
         }
-        else {
-            refined = this.extractKey(output);
-            strategy = 'summarize';
-        }
-        return { refined, originalTokens: origTok, refinedTokens: this.estTokens(refined), strategy };
+        const refined = this.safeTrim(output);
+        return { refined, originalTokens: origTok, refinedTokens: this.estTokens(refined), strategy: 'safe_trim' };
     }
-    refineCode(text) {
-        const parts = [];
-        const blocks = [];
-        let inCode = false, code = '', prose = '';
-        for (const line of text.split('\n')) {
-            if (line.startsWith('```')) {
-                if (inCode) {
-                    code += line + '\n';
-                    blocks.push(code.trim());
-                    code = '';
-                    inCode = false;
-                }
-                else {
-                    if (prose.trim())
-                        parts.push(prose.trim().split('\n').slice(0, 2).join('\n'));
-                    prose = '';
-                    code = line + '\n';
-                    inCode = true;
-                }
-            }
-            else if (inCode) {
-                code += line + '\n';
-            }
-            else {
-                prose += line + '\n';
-            }
-        }
-        if (prose.trim())
-            parts.push(prose.trim().split('\n').slice(0, 2).join('\n'));
-        for (const b of blocks) {
-            const lines = b.split('\n');
-            if (lines.length > 50) {
-                parts.push(lines.slice(0, 30).join('\n') + `\n... (${lines.length - 30}줄 생략)\n` + lines.slice(-5).join('\n'));
-            }
-            else
-                parts.push(b);
-        }
-        return parts.join('\n\n');
-    }
-    refineList(text) {
+    // ── 전략들 (안전한 것만) ──
+    /** 목록 항목만 줄임 (헤더/설명은 전부 보존) */
+    trimList(text) {
         const lines = text.split('\n');
         const items = lines.filter(l => /^\s*[-*•\d]/.test(l));
-        if (items.length <= 10)
-            return text;
-        const header = lines.filter(l => !/^\s*[-*•\d]/.test(l)).slice(0, 3);
-        return [...header, ...items.slice(0, 7), `  ... (${items.length - 10}개 생략)`, ...items.slice(-3)].join('\n');
+        if (items.length <= 15)
+            return text; // 15개 이하면 그대로
+        // 비목록 라인(헤더, 설명)은 전부 보존
+        const nonItems = lines.filter(l => !/^\s*[-*•\d]/.test(l));
+        return [
+            ...nonItems,
+            ...items.slice(0, 10),
+            `  ... (${items.length - 13}개 항목 생략, 총 ${items.length}개)`,
+            ...items.slice(-3),
+        ].join('\n');
     }
-    extractKey(text) {
-        const sents = text.split(/(?<=[.!?。\n])\s+/);
-        const scored = sents.map(s => ({ s, sc: this.sentScore(s) })).sort((a, b) => b.sc - a.sc);
-        let r = '', n = 0;
-        for (const { s } of scored) {
-            if (r.length + s.length > this.TARGET && n > 0)
-                break;
-            r += s + ' ';
-            n++;
-        }
-        if (r.length < text.length * 0.8)
-            r += `\n[원본 ${text.length}자 → ${r.trim().length}자 정제]`;
-        return r.trim();
+    /** 안전한 트리밍: 앞 + 뒤 보존, 중간만 생략 표시 */
+    safeTrim(text) {
+        const half = Math.floor(this.TARGET / 2);
+        const front = text.substring(0, half);
+        const back = text.substring(text.length - half);
+        const omitted = text.length - half * 2;
+        return `${front}\n\n[... 중간 ${omitted}자 생략 (원본 ${text.length}자) ...]\n\n${back}`;
     }
-    sentScore(s) {
-        let sc = 0;
-        if (/`[^`]+`/.test(s))
-            sc += 3;
-        if (/\d+/.test(s))
-            sc += 2;
-        if (/결과|error|성공|실패|완료|핵심|중요/.test(s))
-            sc += 3;
-        if (s.length < 100)
-            sc += 1;
-        if (s.length > 300)
-            sc -= 2;
-        return sc;
+    pass(output, tokens, reason) {
+        return { refined: output, originalTokens: tokens, refinedTokens: tokens, strategy: 'passthrough', reason };
     }
-    hasCode(t) {
-        const m = t.match(/```[\s\S]*?```/g);
-        return !!m && m.reduce((s, x) => s + x.length, 0) > t.length * 0.3;
+    looksLikeStructuredData(text) {
+        const trimmed = text.trim();
+        // JSON
+        if ((trimmed.startsWith('{') && trimmed.endsWith('}')) ||
+            (trimmed.startsWith('[') && trimmed.endsWith(']')))
+            return true;
+        // 테이블 (마크다운 |---|)
+        if (/\|[\s-]+\|/.test(text))
+            return true;
+        // XML/HTML
+        if (/<\w+[\s>]/.test(text) && /<\/\w+>/.test(text))
+            return true;
+        return false;
     }
-    isList(t) {
-        const lines = t.split('\n');
+    isList(text) {
+        const lines = text.split('\n');
         const items = lines.filter(l => /^\s*[-*•\d]/.test(l));
         return items.length > 5 && items.length > lines.length * 0.4;
     }
@@ -358,6 +356,8 @@ export class ContextEngine {
     sessionTokensSaved = 0;
     sessionRefined = 0;
     dataDir;
+    // Git 컨텍스트 (외부에서 주입 가능, Null Object Pattern)
+    git = null;
     constructor(projectRoot) {
         this.dataDir = path.join(projectRoot || process.cwd(), '.hi-zarvis');
         this.ensureDir();
@@ -368,11 +368,18 @@ export class ContextEngine {
             totalTokensSaved: 0, totalRefined: 0, totalCacheHits: 0, totalCacheSaved: 0,
             sessionCount: 0, createdAt: new Date().toISOString(), lastSessionAt: '',
         });
-        // 세션 카운트 증가
         const stats = this.statsStore.get();
         stats.sessionCount++;
         stats.lastSessionAt = new Date().toISOString();
         this.statsStore.set(stats);
+    }
+    /** GitProvider 주입 (index.ts에서 codeIntelSkill 초기화 후 연결) */
+    setGitProvider(git) {
+        this.git = git;
+    }
+    /** SkillRegistry 연결 → 정제 정책을 스킬 선언에서 조회 */
+    setRegistry(registry) {
+        this.refiner.setPolicyLookup((tool) => registry.getRefinePolicy(tool));
     }
     /** 도구 호출 전 — 캐시 체크 */
     checkCache(tool, args) {
@@ -393,33 +400,55 @@ export class ContextEngine {
         }
         return { hit: false };
     }
-    /** 도구 호출 전 — 관련 컨텍스트 검색 */
+    /** 도구 호출 전 — 관련 컨텍스트 파이프라인 조립 */
     getRelevantContext(tool, args) {
+        const sections = [];
+        // 1. RAG 히스토리 컨텍스트
         const query = `${tool} ${JSON.stringify(args)}`;
         const related = this.history.search(query, 3);
-        if (related.length === 0)
-            return null;
-        const lines = ['[📚 관련 히스토리]'];
-        for (const r of related) {
-            lines.push(`• ${r.tool} (${this.fmtAge(Date.now() - r.timestamp)}전): ${r.output.substring(0, 150)}`);
+        if (related.length > 0) {
+            const lines = ['[📚 관련 히스토리]'];
+            for (const r of related) {
+                lines.push(`• ${r.tool} (${this.fmtAge(Date.now() - r.timestamp)}전): ${r.output.substring(0, 150)}`);
+            }
+            sections.push(lines.join('\n'));
         }
-        return lines.join('\n');
+        // 2. Git 컨텍스트 (Null Object Pattern: git이 null이면 건너뜀)
+        if (this.git?.available) {
+            const branch = this.git.getBranchStatus();
+            if (branch)
+                sections.push(`[🌿 Git]\n${branch}`);
+            // 코드 관련 도구일 때만 diff 정보 추가 (토큰 절약)
+            const codeTools = ['find_symbol', 'find_references', 'analyze_complexity',
+                'validate_code_quality', 'context_symbol', 'context_refs', 'context_scan'];
+            if (codeTools.includes(tool)) {
+                const diff = this.git.getDiffSummary();
+                if (diff)
+                    sections.push(`[📝 현재 변경 중]\n${diff}`);
+            }
+        }
+        return sections.length > 0 ? sections.join('\n\n') : null;
     }
     /** 도구 호출 후 — 정제 + 캐시 + 히스토리 */
     processResponse(tool, args, rawOutput) {
         // 1. 정제
         const r = this.refiner.refine(tool, rawOutput);
-        // 2. 캐시 저장
+        // 2. 캐시 저장 (정제된 버전 저장)
         if (!this.cache.isUncacheable(tool)) {
             this.cache.set(this.cache.makeKey(tool, args), r.refined, r.originalTokens);
         }
-        // 3. 히스토리 기록
+        // 3. 히스토리 기록 (★ 원본 기준으로 키워드 추출 + 요약)
+        //    정제본이 아닌 원본을 기준으로 해야 RAG 검색 정확도가 높음
+        const keywords = this.extractKeywords(rawOutput);
+        // ★ 검색용 토큰을 저장 시점에 미리 계산 (검색 시 재토큰화 방지)
+        const searchTokens = [...new Set([...keywords, ...this.tokenize(rawOutput)])];
         this.history.add({
             id: `h_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
             tool,
             input: JSON.stringify(args).substring(0, 100),
-            output: r.refined.substring(0, 300),
-            keywords: this.extractKeywords(rawOutput),
+            output: rawOutput.substring(0, 300),
+            keywords,
+            searchTokens,
             timestamp: Date.now(),
             tokensSaved: r.originalTokens - r.refinedTokens,
         });
@@ -435,7 +464,7 @@ export class ContextEngine {
         }
         // 5. RAG 컨텍스트
         const context = this.getRelevantContext(tool, args);
-        return { output: r.refined, context: context || undefined, stats: { saved, strategy: r.strategy } };
+        return { output: r.refined, context: context || undefined, stats: { saved, strategy: r.strategy, reason: r.reason } };
     }
     /** 상태 보고 */
     getStatus() {
@@ -489,6 +518,10 @@ export class ContextEngine {
     extractKeywords(text) {
         return text.toLowerCase().replace(/[^\w\sㄱ-힣]/g, ' ')
             .split(/\s+/).filter(t => t.length >= 2 && !STOP_WORDS.has(t)).slice(0, 20);
+    }
+    tokenize(text) {
+        return text.toLowerCase().replace(/[^\w\sㄱ-힣]/g, ' ')
+            .split(/\s+/).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
     }
     fmtAge(ms) {
         if (ms < 60_000)

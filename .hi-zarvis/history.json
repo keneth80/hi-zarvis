@@ -1,0 +1,321 @@
+[
+  {
+    "id": "h_1776261137354_m52o",
+    "tool": "harness_init",
+    "input": "{}",
+    "output": "\n╔══════════════════════════════════════════════════╗\n║         🛡️  HI-ZARVIS 초기화 완료               ║\n╚══════════════════════════════════════════════════╝\n\n🔐 Vault: 0개 키 (-)\n📋 .claudeignore: 생성 (28개) [generic]\n🌐 Proxy: 직접 연결\n📊 Context Engine: RAG + Cache + Refine 파이프라인 활성\n   도구 응답 자동 정제 → 캐시 → 히",
+    "keywords": [
+      "hi",
+      "zarvis",
+      "초기화",
+      "완료",
+      "vault",
+      "0개",
+      "claudeignore",
+      "생성",
+      "28개",
+      "generic",
+      "proxy",
+      "직접",
+      "연결",
+      "context",
+      "engine",
+      "rag",
+      "cache",
+      "refine",
+      "파이프라인",
+      "활성"
+    ],
+    "searchTokens": [
+      "hi",
+      "zarvis",
+      "초기화",
+      "완료",
+      "vault",
+      "0개",
+      "claudeignore",
+      "생성",
+      "28개",
+      "generic",
+      "proxy",
+      "직접",
+      "연결",
+      "context",
+      "engine",
+      "rag",
+      "cache",
+      "refine",
+      "파이프라인",
+      "활성",
+      "도구",
+      "응답",
+      "자동",
+      "정제",
+      "캐시",
+      "히스토리",
+      "인덱싱"
+    ],
+    "timestamp": 1776261137354,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137354_leid",
+    "tool": "vault_status",
+    "input": "{}",
+    "output": "🔐 Vault: 0개 보호 중 (없음)\n\n",
+    "keywords": [
+      "vault",
+      "0개",
+      "보호",
+      "없음"
+    ],
+    "searchTokens": [
+      "vault",
+      "0개",
+      "보호",
+      "없음"
+    ],
+    "timestamp": 1776261137354,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137354_j6u3",
+    "tool": "context_status",
+    "input": "{}",
+    "output": "📊 Context Engine (.hi-zarvis/)\n\n🔍 RAG History: 2건 (2종), 0 토큰 절감\n💾 Cache: 1건, 이번 세션 0회 히트\n✂️ Refine: 이번 세션 0건, 0 토큰 절감\n\n📈 누적 (2회 세션):\n   총 절감: ~0 토큰\n   총 정제: 0건\n   캐시 히트: 0회\n   시작: 2026-04-14\n\n",
+    "keywords": [
+      "context",
+      "engine",
+      "hi",
+      "zarvis",
+      "rag",
+      "history",
+      "2건",
+      "2종",
+      "토큰",
+      "절감",
+      "cache",
+      "1건",
+      "이번",
+      "세션",
+      "0회",
+      "히트",
+      "refine",
+      "이번",
+      "세션",
+      "0건"
+    ],
+    "searchTokens": [
+      "context",
+      "engine",
+      "hi",
+      "zarvis",
+      "rag",
+      "history",
+      "2건",
+      "2종",
+      "토큰",
+      "절감",
+      "cache",
+      "1건",
+      "이번",
+      "세션",
+      "0회",
+      "히트",
+      "refine",
+      "0건",
+      "누적",
+      "2회",
+      "정제",
+      "캐시",
+      "시작",
+      "2026",
+      "04",
+      "14"
+    ],
+    "timestamp": 1776261137354,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_xr46",
+    "tool": "get_current_time",
+    "input": "{}",
+    "output": "🕐 현재 시간\nISO: 2026-04-15T13:52:17.354Z\n한국: 2026. 4. 15. PM 10:52:17\nTimezone: Asia/Seoul\n",
+    "keywords": [
+      "현재",
+      "시간",
+      "iso",
+      "2026",
+      "04",
+      "15t13",
+      "52",
+      "17",
+      "354z",
+      "한국",
+      "2026",
+      "15",
+      "pm",
+      "10",
+      "52",
+      "17",
+      "timezone",
+      "asia",
+      "seoul"
+    ],
+    "searchTokens": [
+      "현재",
+      "시간",
+      "iso",
+      "2026",
+      "04",
+      "15t13",
+      "52",
+      "17",
+      "354z",
+      "한국",
+      "15",
+      "pm",
+      "10",
+      "timezone",
+      "asia",
+      "seoul"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_ttro",
+    "tool": "claudeignore_check",
+    "input": "{\"filePath\":\".env\"}",
+    "output": "🚫 .env → 무시됨\n",
+    "keywords": [
+      "env",
+      "무시됨"
+    ],
+    "searchTokens": [
+      "env",
+      "무시됨"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_ehyg",
+    "tool": "proxy_check",
+    "input": "{\"provider\":\"anthropic\"}",
+    "output": "✅ anthropic: 직접 연결\n",
+    "keywords": [
+      "anthropic",
+      "직접",
+      "연결"
+    ],
+    "searchTokens": [
+      "anthropic",
+      "직접",
+      "연결"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_wqwj",
+    "tool": "get_current_time",
+    "input": "{}",
+    "output": "현재 시간: 2025-01-01",
+    "keywords": [
+      "현재",
+      "시간",
+      "2025",
+      "01",
+      "01"
+    ],
+    "searchTokens": [
+      "현재",
+      "시간",
+      "2025",
+      "01"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_07hz",
+    "tool": "test_tool",
+    "input": "{}",
+    "output": "중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한",
+    "keywords": [
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다",
+      "중요한",
+      "결과입니다"
+    ],
+    "searchTokens": [
+      "중요한",
+      "결과입니다"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_nxxd",
+    "tool": "analyze",
+    "input": "{\"file\":\"test.ts\"}",
+    "output": "function hello world typescript",
+    "keywords": [
+      "function",
+      "hello",
+      "world",
+      "typescript"
+    ],
+    "searchTokens": [
+      "function",
+      "hello",
+      "world",
+      "typescript"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  },
+  {
+    "id": "h_1776261137361_4gm4",
+    "tool": "review",
+    "input": "{\"file\":\"test.ts\"}",
+    "output": "test.ts 코드 리뷰 결과 이상 없음",
+    "keywords": [
+      "test",
+      "ts",
+      "코드",
+      "리뷰",
+      "결과",
+      "이상",
+      "없음"
+    ],
+    "searchTokens": [
+      "test",
+      "ts",
+      "코드",
+      "리뷰",
+      "결과",
+      "이상",
+      "없음"
+    ],
+    "timestamp": 1776261137361,
+    "tokensSaved": 0
+  }
+]
