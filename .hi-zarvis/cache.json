@@ -2,57 +2,71 @@
   "vault_status:31e": {
     "key": "vault_status:31e",
     "result": "🔐 Vault: 0개 보호 중 (없음)\n\n",
-    "timestamp": 1776261137354,
-    "hits": 0,
+    "timestamp": 1776338398505,
+    "hits": 1,
     "tokensSaved": 14
   },
   "context_status:31e": {
     "key": "context_status:31e",
-    "result": "📊 Context Engine (.hi-zarvis/)\n\n🔍 RAG History: 2건 (2종), 0 토큰 절감\n💾 Cache: 1건, 이번 세션 0회 히트\n✂️ Refine: 이번 세션 0건, 0 토큰 절감\n\n📈 누적 (2회 세션):\n   총 절감: ~0 토큰\n   총 정제: 0건\n   캐시 히트: 0회\n   시작: 2026-04-14\n\n",
-    "timestamp": 1776261137354,
-    "hits": 0,
-    "tokensSaved": 104
+    "result": "📊 Context Engine (.hi-zarvis/)\n\n🔍 RAG History: 22건 (9종), 0 토큰 절감\n💾 Cache: 1건, 이번 세션 0회 히트\n✂️ Refine: 이번 세션 0건, 0 토큰 절감\n\n📈 누적 (4회 세션):\n   총 절감: ~0 토큰\n   총 정제: 0건\n   캐시 히트: 4회\n   시작: 2026-04-14\n\n",
+    "timestamp": 1776338398505,
+    "hits": 1,
+    "tokensSaved": 105
   },
   "get_current_time:31e": {
     "key": "get_current_time:31e",
-    "result": "현재 시간: 2025-01-01",
-    "timestamp": 1776261137361,
+    "result": "🕐 현재 시간\nISO: 2026-04-16T11:19:58.505Z\n한국: 2026. 4. 16. PM 8:19:58\nTimezone: Asia/Seoul\n",
+    "timestamp": 1776338398511,
     "hits": 1,
-    "tokensSaved": 10
+    "tokensSaved": 30
   },
   "claudeignore_check:o9sbq4": {
     "key": "claudeignore_check:o9sbq4",
     "result": "🚫 .env → 무시됨\n",
-    "timestamp": 1776261137361,
-    "hits": 0,
+    "timestamp": 1776338398511,
+    "hits": 1,
     "tokensSaved": 8
   },
   "proxy_check:1tfqtpx": {
     "key": "proxy_check:1tfqtpx",
     "result": "✅ anthropic: 직접 연결\n",
-    "timestamp": 1776261137361,
-    "hits": 0,
+    "timestamp": 1776338398511,
+    "hits": 1,
     "tokensSaved": 10
   },
-  "test_tool:31e": {
-    "key": "test_tool:31e",
-    "result": "중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. 중요한 결과입니다. ",
-    "timestamp": 1776261137361,
+  "cache_test_1776338398512:11g56lo": {
+    "key": "cache_test_1776338398512:11g56lo",
+    "result": "테스트 캐시 데이터",
+    "timestamp": 1776338398512,
+    "hits": 1,
+    "tokensSaved": 13
+  },
+  "harness_status:31e": {
+    "key": "harness_status:31e",
+    "result": "Status Report\nGenerated at 2026-04-16T11:21:52.666Z\n\n- item0: this is a description line for entry number 0 with some extra padding text to make it longer\n- item1: this is a description line for entry number 1 with some extra padding text to make it longer\n- item2: this is a description line for entry number 2 with some extra padding text to make it longer\n- item3: this is a description line for entry number 3 with some extra padding text to make it longer\n- item4: this is a description line for entry number 4 with some extra padding text to make it longer\n- item5: this is a description line for entry number 5 with some extra padding text to make it longer\n- item6: this is a description line for entry number 6 with some extra padding text to make it longer\n- item7: this is a description line for entry number 7 with some extra padding text to make it longer\n- item8: this is a description line for entry number 8 with some extra padding text to make it longer\n- item9: this is a description line for entry number 9 with some extra padding text to make it longer\n  ... (37개 항목 생략, 총 50개)\n- item47: this is a description line for entry number 47 with some extra padding text to make it longer\n- item48: this is a description line for entry number 48 with some extra padding text to make it longer\n- item49: this is a description line for entry number 49 with some extra padding text to make it longer",
+    "timestamp": 1776338512666,
     "hits": 0,
-    "tokensSaved": 2550
+    "tokensSaved": 1308
   },
   "analyze:dmyejz": {
     "key": "analyze:dmyejz",
     "result": "function hello world typescript",
-    "timestamp": 1776261137361,
+    "timestamp": 1776338512667,
     "hits": 0,
     "tokensSaved": 8
   },
   "review:dmyejz": {
     "key": "review:dmyejz",
     "result": "test.ts 코드 리뷰 결과 이상 없음",
-    "timestamp": 1776261137361,
+    "timestamp": 1776338512667,
     "hits": 0,
     "tokensSaved": 18
+  },
+  "cache_test_1776338512666:1dvncey": {
+    "key": "cache_test_1776338512666:1dvncey",
+    "result": "테스트 캐시 데이터",
+    "timestamp": 1776338512666,
+    "hits": 1,
+    "tokensSaved": 13
   }
 }

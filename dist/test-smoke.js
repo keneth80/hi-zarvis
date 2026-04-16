@@ -104,6 +104,7 @@ async function main() {
         registry = new SkillRegistry();
         registry.register(createHarnessSkill(projectRoot, { vault, context, claudeignore, proxy }));
         registry.register(createTimeSkill());
+        context.setRegistry(registry); // ★ refinePolicy 조회 연결
         ok('SkillRegistry', `${registry.size}개 스킬, ${registry.toolCount}개 도구`);
     }
     catch (e) {
@@ -196,9 +197,11 @@ async function main() {
     }
     // ── 4. Context Engine 파이프라인 테스트 ──
     console.log(`\n${Y}[4] Context Engine 파이프라인${X}`);
-    // Cache miss → 저장 → Cache hit
+    // Cache miss → 저장 → Cache hit (이전 세션 간섭 방지를 위해 매번 다른 키 사용)
+    const cacheTestTool = `cache_test_${Date.now()}`;
+    const cacheTestArgs = { nonce: Math.random().toString(36).slice(2) };
     try {
-        const miss = context.checkCache('get_current_time', {});
+        const miss = context.checkCache(cacheTestTool, cacheTestArgs);
         if (!miss.hit)
             ok('Cache miss (첫 호출)');
         else
@@ -208,9 +211,8 @@ async function main() {
         fail('Cache miss', e.message);
     }
     try {
-        // processResponse로 캐시 저장
-        context.processResponse('get_current_time', {}, '현재 시간: 2025-01-01');
-        const hit = context.checkCache('get_current_time', {});
+        context.processResponse(cacheTestTool, cacheTestArgs, '테스트 캐시 데이터');
+        const hit = context.checkCache(cacheTestTool, cacheTestArgs);
         if (hit.hit)
             ok('Cache hit (재호출)', '캐시 재사용 확인');
         else
@@ -219,15 +221,23 @@ async function main() {
     catch (e) {
         fail('Cache hit', e.message);
     }
-    // Refine 테스트 (긴 응답 압축)
+    // Refine 테스트 — harness_status(safe 정책)에 3000자 넘는 목록
     try {
-        const longText = '중요한 결과입니다. '.repeat(200); // ~3600자
-        const result = context.processResponse('test_tool', {}, longText);
-        if (result.stats.strategy !== 'passthrough') {
-            ok('Response Refine', `${result.stats.strategy}: ${result.stats.saved} 토큰 절감`);
+        const items = Array.from({ length: 50 }, (_, i) => `- item${i}: this is a description line for entry number ${i} with some extra padding text to make it longer`);
+        const header = 'Status Report\nGenerated at ' + new Date().toISOString() + '\n\n';
+        const longList = header + items.join('\n');
+        // 디버그: 길이 확인
+        if (longList.length < 3000) {
+            fail('Response Refine', `테스트 데이터 짧음 (${longList.length}자, 3000자 필요)`);
         }
         else {
-            fail('Response Refine', 'passthrough (압축 안 됨)');
+            const result = context.processResponse('harness_status', {}, longList);
+            if (result.stats.strategy !== 'passthrough') {
+                ok('Response Refine', `${result.stats.strategy}: ${result.stats.saved} 토큰 절감 (${longList.length}자)`);
+            }
+            else {
+                fail('Response Refine', `passthrough — ${result.stats.reason || '사유 불명'} (${longList.length}자)`);
+            }
         }
     }
     catch (e) {

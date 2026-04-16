@@ -114,8 +114,13 @@ class JsonStore<T> {
     }
   }
 
+  /** 메모리만 초기화 (디스크 파일은 건드리지 않음) */
+  clearMemory(emptyValue: T): void {
+    this.data = emptyValue;
+  }
+
   dispose(): void {
-    this.flush(); // 남은 변경사항 저장
+    this.flush();
     if (this.flushTimer) clearTimeout(this.flushTimer);
   }
 
@@ -204,7 +209,11 @@ class HistoryIndex {
 
   get size(): number { return this.store.get().length; }
   flush(): void { this.store.flush(); }
-  dispose(): void { this.store.dispose(); this.idfCache.clear(); }
+  dispose(): void {
+    this.store.dispose();       // flush + timer 정리
+    this.store.clearMemory([]); // 메모리만 비움 (디스크는 보존)
+    this.idfCache.clear();
+  }
 
   private tokenize(text: string): string[] {
     return text.toLowerCase().replace(/[^\w\sㄱ-힣]/g, ' ')

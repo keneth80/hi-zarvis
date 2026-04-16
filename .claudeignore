@@ -1,4 +1,4 @@
-# .claudeignore — HI-ZARVIS 생성 (2026-04-15T13:52:17.353Z)
+# .claudeignore — HI-ZARVIS 생성 (2026-04-16T11:21:52.665Z)
 # 프로젝트: generic
 
 # 🔐 보안
@@ -40,3 +40,89 @@ memories/  # 메모리 DB
 .vscode/  # VS Code
 .idea/  # JetBrains
 .DS_Store  # macOS
+
+# 📝 커스텀
+.env  # API 키/시크릿  # 기존
+.env.*  # 환경별 시크릿  # 기존
+*.pem  # 인증서  # 기존
+*.key  # 개인키  # 기존
+credentials.json  # API 자격증명  # 기존
+service-account*.json  # GCP SA  # 기존
+.secrets  # 시크릿 폴더  # 기존
+node_modules/  # 의존성  # 기존
+__pycache__/  # Python 캐시  # 기존
+.venv/  # venv  # 기존
+dist/  # 빌드  # 기존
+build/  # 빌드  # 기존
+.next/  # Next.js  # 기존
+out/  # Static export  # 기존
+.cache/  # 캐시  # 기존
+coverage/  # 커버리지  # 기존
+memories/  # 메모리 DB  # 기존
+.hi-zarvis/  # Context Engine 데이터  # 기존
+*.mp4  # 비디오  # 기존
+*.mp3  # 오디오  # 기존
+*.zip  # 압축  # 기존
+*.db  # DB  # 기존
+*.sqlite  # SQLite  # 기존
+*.safetensors  # AI 모델  # 기존
+*.ckpt  # AI 체크포인트  # 기존
+.vscode/  # VS Code  # 기존
+.idea/  # JetBrains  # 기존
+.DS_Store  # macOS  # 기존
+.env  # API 키/시크릿  # 기존  # 기존
+.env.*  # 환경별 시크릿  # 기존  # 기존
+*.pem  # 인증서  # 기존  # 기존
+*.key  # 개인키  # 기존  # 기존
+credentials.json  # API 자격증명  # 기존  # 기존
+service-account*.json  # GCP SA  # 기존  # 기존
+.secrets  # 시크릿 폴더  # 기존  # 기존
+node_modules/  # 의존성  # 기존  # 기존
+__pycache__/  # Python 캐시  # 기존  # 기존
+.venv/  # venv  # 기존  # 기존
+dist/  # 빌드  # 기존  # 기존
+build/  # 빌드  # 기존  # 기존
+.next/  # Next.js  # 기존  # 기존
+out/  # Static export  # 기존  # 기존
+.cache/  # 캐시  # 기존  # 기존
+coverage/  # 커버리지  # 기존  # 기존
+memories/  # 메모리 DB  # 기존  # 기존
+.hi-zarvis/  # Context Engine 데이터  # 기존  # 기존
+*.mp4  # 비디오  # 기존  # 기존
+*.mp3  # 오디오  # 기존  # 기존
+*.zip  # 압축  # 기존  # 기존
+*.db  # DB  # 기존  # 기존
+*.sqlite  # SQLite  # 기존  # 기존
+*.safetensors  # AI 모델  # 기존  # 기존
+*.ckpt  # AI 체크포인트  # 기존  # 기존
+.vscode/  # VS Code  # 기존  # 기존
+.idea/  # JetBrains  # 기존  # 기존
+.DS_Store  # macOS  # 기존  # 기존
+.env  # API 키/시크릿  # 기존  # 기존  # 기존
+.env.*  # 환경별 시크릿  # 기존  # 기존  # 기존
+*.pem  # 인증서  # 기존  # 기존  # 기존
+*.key  # 개인키  # 기존  # 기존  # 기존
+credentials.json  # API 자격증명  # 기존  # 기존  # 기존
+service-account*.json  # GCP SA  # 기존  # 기존  # 기존
+.secrets  # 시크릿 폴더  # 기존  # 기존  # 기존
+node_modules/  # 의존성  # 기존  # 기존  # 기존
+__pycache__/  # Python 캐시  # 기존  # 기존  # 기존
+.venv/  # venv  # 기존  # 기존  # 기존
+dist/  # 빌드  # 기존  # 기존  # 기존
+build/  # 빌드  # 기존  # 기존  # 기존
+.next/  # Next.js  # 기존  # 기존  # 기존
+out/  # Static export  # 기존  # 기존  # 기존
+.cache/  # 캐시  # 기존  # 기존  # 기존
+coverage/  # 커버리지  # 기존  # 기존  # 기존
+memories/  # 메모리 DB  # 기존  # 기존  # 기존
+.hi-zarvis/  # Context Engine 데이터  # 기존  # 기존  # 기존
+*.mp4  # 비디오  # 기존  # 기존  # 기존
+*.mp3  # 오디오  # 기존  # 기존  # 기존
+*.zip  # 압축  # 기존  # 기존  # 기존
+*.db  # DB  # 기존  # 기존  # 기존
+*.sqlite  # SQLite  # 기존  # 기존  # 기존
+*.safetensors  # AI 모델  # 기존  # 기존  # 기존
+*.ckpt  # AI 체크포인트  # 기존  # 기존  # 기존
+.vscode/  # VS Code  # 기존  # 기존  # 기존
+.idea/  # JetBrains  # 기존  # 기존  # 기존
+.DS_Store  # macOS  # 기존  # 기존  # 기존

@@ -64,8 +64,12 @@ class JsonStore {
             console.error(`[HI-ZARVIS] Failed to write ${this.filePath}:`, err);
         }
     }
+    /** 메모리만 초기화 (디스크 파일은 건드리지 않음) */
+    clearMemory(emptyValue) {
+        this.data = emptyValue;
+    }
     dispose() {
-        this.flush(); // 남은 변경사항 저장
+        this.flush();
         if (this.flushTimer)
             clearTimeout(this.flushTimer);
     }
@@ -150,7 +154,11 @@ class HistoryIndex {
     }
     get size() { return this.store.get().length; }
     flush() { this.store.flush(); }
-    dispose() { this.store.dispose(); this.idfCache.clear(); }
+    dispose() {
+        this.store.dispose(); // flush + timer 정리
+        this.store.clearMemory([]); // 메모리만 비움 (디스크는 보존)
+        this.idfCache.clear();
+    }
     tokenize(text) {
         return text.toLowerCase().replace(/[^\w\sㄱ-힣]/g, ' ')
             .split(/\s+/).filter(t => t.length >= 2 && !STOP_WORDS.has(t));
